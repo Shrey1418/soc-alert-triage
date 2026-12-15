@@ -2,7 +2,13 @@
 
 Predicts the triage grade of security incidents (TruePositive, BenignPositive, FalsePositive) on the Microsoft GUIDE dataset, and turns the predicted probabilities into an escalate, review-later or dismiss decision using an explicit cost matrix. Served through a FastAPI service.
 
-Status: the data pipeline, model, evaluation, API, Docker image, local drift monitoring and CI are done. AWS deployment is not built yet (see Roadmap).
+Status: the data pipeline, model, evaluation, API, Docker image, local drift monitoring and CI are done. The API is deployed on Render's free tier (see Live demo). AWS deployment was dropped (see Roadmap).
+
+## Live demo
+API: https://soc-alert-triage-0lyu.onrender.com
+Docs: https://soc-alert-triage-0lyu.onrender.com/docs
+
+The free tier sleeps when idle, so the first request can take about a minute. Run it yourself: docker run -p 8000:8000 shrey180304/soc-triage:v1
 
 ## Problem
 Security analysts receive more incidents than they can review, and most turn out to be benign or false alarms. The goal is to put the likely real threats in front of analysts without letting real threats slip through. Missing a real threat is much more expensive than escalating a harmless incident, so the decision rule is cost-aware instead of "pick the most likely class".
@@ -110,6 +116,7 @@ docker run --rm -d --name soc-api -p 8000:8000 soc-triage:0.1
 python scripts/call_api.py
 docker stop soc-api
 ```
+A prebuilt image is on Docker Hub with the model baked in, so you can skip the build: docker run --rm -p 8000:8000 shrey180304/soc-triage:v1
 The image has a health check that calls /health every 30 seconds. The image is about 948 MB on disk (222 MB of compressed content).
 
 ## Project layout
@@ -175,10 +182,4 @@ The shift raises the cost per incident by 6.9%, and the model still beats escala
 - The API smoke script uses a small sample that is mostly training data, so it checks the plumbing, not accuracy.
 
 ## Roadmap
-AWS deployment with Terraform, and running the drift check on a schedule with alarms. Neither is built yet.
-
-## Live demo
-API: https://soc-alert-triage-0lyu.onrender.com (free tier, the first request may take about a minute to wake)
-Docs: https://soc-alert-triage-0lyu.onrender.com/docs
-
-Run it yourself: docker run -p 8000:8000 shrey180304/soc-triage:v1
+Running the drift check on a schedule with alarms, and automatic retraining. Neither is built yet. AWS deployment with Terraform was considered and dropped: it needs a payment card and the free AWS account expires after 6 months. The API runs on Render's free tier instead.
