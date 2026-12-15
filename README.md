@@ -2,7 +2,7 @@
 
 Predicts the triage grade of security incidents (TruePositive, BenignPositive, FalsePositive) on the Microsoft GUIDE dataset, and turns the predicted probabilities into an escalate, review-later or dismiss decision using an explicit cost matrix. Served through a FastAPI service.
 
-Status: the data pipeline, model, evaluation, API, Docker image, local drift monitoring and CI are done. The API is deployed on Render's free tier (see Live demo). AWS deployment was dropped (see Roadmap).
+Status: the data pipeline, model, evaluation, API, Docker image, local drift monitoring and CI are done (42 tests passing). The API is deployed on Render's free tier (see Live demo). AWS deployment was dropped (see Roadmap).
 
 ## Live demo
 API: https://soc-alert-triage-0lyu.onrender.com
@@ -117,7 +117,7 @@ python scripts/call_api.py
 docker stop soc-api
 ```
 A prebuilt image is on Docker Hub with the model baked in, so you can skip the build: docker run --rm -p 8000:8000 shrey180304/soc-triage:v1
-The image has a health check that calls /health every 30 seconds. The image is about 948 MB on disk (222 MB of compressed content).
+The image has a health check that calls /health every 30 seconds. The image is about 948 MB on disk (222 MB of compressed content). In a local test the container used about 195 MiB of memory after a few predictions, which fits the 512 MB limit of Render's free tier.
 
 ## Project layout
 ```
@@ -180,6 +180,7 @@ The shift raises the cost per incident by 6.9%, and the model still beats escala
 - Probabilities are over-confident in some ranges (see Calibration).
 - 3.2% of incidents have no label and were dropped.
 - The API smoke script uses a small sample that is mostly training data, so it checks the plumbing, not accuracy.
+- The live demo is a free-tier demo, not a production deployment: it sleeps when idle and the drift check is not scheduled. The trained model is only inside the Docker image, not in this repository.
 
 ## Roadmap
 Running the drift check on a schedule with alarms, and automatic retraining. Neither is built yet. AWS deployment with Terraform was considered and dropped: it needs a payment card and the free AWS account expires after 6 months. The API runs on Render's free tier instead.
