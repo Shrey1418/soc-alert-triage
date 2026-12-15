@@ -176,3 +176,9 @@ The shift raises the cost per incident by 6.9%, and the model still beats escala
 
 ## Roadmap
 AWS deployment with Terraform, and running the drift check on a schedule with alarms. Neither is built yet.
+
+## Live demo
+API: https://YOURSERVICE.onrender.com (free tier, the first request may take about a minute to wake)
+Docs: https://YOURSERVICE.onrender.com/docs
+
+Run it yourself: docker run -p 8000:8000 shrey180304/soc-triage:v1
